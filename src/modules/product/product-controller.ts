@@ -9,20 +9,72 @@ import response, {
   devResponse,
 } from "../../utils/response-util";
 
-// ✅ GET /products - Fetch all products with pagination
+
+// ✅ POST /products - Create a new product
+export const createProduct = async (req: Request, res: Response): Promise<any> => {
+    try {
+        // Validate input data
+        const { error } = productValidation.validate(req.body);
+        if (error) return badReqResponse(res, error.message);
+
+        // Destructure required fields from the request body
+        const { name, quantity, price, category, alcoholPercentage } = req.body;
+
+        // Check if a product with the same attributes already exists
+        const existingProduct = await Product.findOne({
+            name,
+            quantity,
+            price,
+            category,
+            alcoholPercentage,
+        });
+
+        if (existingProduct) {
+            return badReqResponse(res, "Product already exists");
+        }
+
+        // Create and save the new product
+        const product = new Product(req.body);
+        await product.save();
+
+        return devResponse(res, { message: "Product created successfully", product });
+    } catch (error) {
+        console.error("Error creating product:", error);
+        return errorResponse(res);
+    }
+};
+
+
+
+
 export const getAllProducts = async (req: Request, res: Response): Promise<any> => {
     try {
-        const limit = parseInt(req.query.limit as string) || 10;
-        const offset = parseInt(req.query.offset as string) || 0;
+        const page = parseInt(req.query.page as string) || 1; // Default to page 1
+        const limit = parseInt(req.query.limit as string) || 10; // Default limit of 10
+        const skip = (page - 1) * limit;
 
-        const products = await Product.find().skip(offset).limit(limit);
-        
-        return devResponse(res, { message: "Products retrieved", products });
+        // Fetch products with pagination
+        const products = await Product.find().skip(skip).limit(limit);
+
+        // Count total products
+        const totalProducts = await Product.countDocuments();
+
+        return devResponse(res, {
+            message: "Products retrieved",
+            products,
+            pagination: {
+                total: totalProducts,
+                page,
+                limit,
+                totalPages: Math.ceil(totalProducts / limit),
+            },
+        });
     } catch (error) {
         console.error("Error fetching products:", error);
         return errorResponse(res);
     }
 };
+
 
 // ✅ GET /product/:id - Get a single product by ID
 export const getProductById = async (req: Request, res: Response): Promise<any> => {

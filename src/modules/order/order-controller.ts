@@ -15,7 +15,7 @@ export const createOrder = async (req: Request, res: Response): Promise<any> => 
   const { error } = OrderValidation.validate(req.body);
   if (error) return badReqResponse(res, error.details[0].message);
 
-  const { productId, quantity, delivered, paid } = req.body;
+  const { productId, quantity } = req.body;
 
   try {
     const product = await Product.findById(productId);
@@ -23,7 +23,7 @@ export const createOrder = async (req: Request, res: Response): Promise<any> => 
 
     if (product.quantity < quantity) return badReqResponse(res, "Not enough stock available");
 
-    const order = new Order({ productId, quantity, delivered, paid });
+    const order = new Order({ productId, quantity });
     await order.save();
 
     product.quantity -= quantity;
@@ -36,14 +36,25 @@ export const createOrder = async (req: Request, res: Response): Promise<any> => 
   }
 };
 
-// Get all Orders (Paginated, 10 per page)
+// Get all Orders with Full Pagination
 export const getOrders = async (req: Request, res: Response): Promise<any> => {
-  const limit = parseInt(req.query.limit as string) || 10;
-  const offset = parseInt(req.query.offset as string) || 0;
+  const page = parseInt(req.query.page as string) || 1; // Default to page 1
+  const limit = parseInt(req.query.limit as string) || 10; // Default 10 per page
+  const skip = (page - 1) * limit; // Calculate offset
 
   try {
-    const orders = await Order.find().populate("productId").skip(offset).limit(limit);
-    return devResponse(res, { orders, count: orders.length });
+    const totalOrders = await Order.countDocuments(); // Get total number of orders
+    const orders = await Order.find()
+      .populate("productId")
+      .skip(skip)
+      .limit(limit);
+
+    return devResponse(res, {
+      orders,
+      totalOrders,
+      currentPage: page,
+      totalPages: Math.ceil(totalOrders / limit),
+    });
   } catch (error) {
     console.error(error);
     return errorResponse(res);

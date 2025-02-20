@@ -1,4 +1,4 @@
-import mongoose, { Schema, Document } from "mongoose";
+import mongoose, { Schema, Document, model} from "mongoose";
 
 // Define the Order interface that extends Document
 interface IOrder extends Document {
@@ -40,4 +40,4 @@ const OrderSchema: Schema = new Schema(
 );
 
 
-export default mongoose.model<IOrder>("Order", OrderSchema);
+export default model<IOrder>("Order", OrderSchema);

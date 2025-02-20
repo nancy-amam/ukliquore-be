@@ -2,38 +2,39 @@ import {Request , Response} from "express";
 import bcrypt from "bcrypt";
 import { badReqResponse, createdResponse, errorResponse, notFoundResponse } from "../../utils/response-util";
 import { SignupValidation, LoginValidation } from "./auth-validation";
-import User from "../../models/order-model";
+import User from "../../models/user-model";
 import JWTService from "../../services/jwt-service";
-import { sign } from "jsonwebtoken";
+import { sign } from "jsonwebtoken"
 import {IUser}  from "../../models/user-model";
 
 
 const jwtService = new JWTService();
 
 
-export const signup = async (req: Request, res: Response): Promise<any>=> {
+export const signup = async (req: Request, res: Response): Promise<any> => {
+    const { error } = SignupValidation.validate(req.body);
+    if (error) return badReqResponse(res, error.message);
 
     try {
-        const {error} = SignupValidation.validate(req.body);
-        if (error) {
-            return badReqResponse(res, error.message);}
-        const {name, address, email, password} = req.body;
-        const existingUser = await User.findOne({email});
+        const { name, email, password, address } = req.body;
+        const existingUser = await User.findOne({ email });
+
         if (existingUser) {
             return badReqResponse(res, "Email already exists");
-            }
+        }
+
         const hashedPassword = await bcrypt.hash(password, 10);
-         await User.create({
-                    name,
-                    address,
-                    email,
-                    password: hashedPassword
-                })
-        return createdResponse( res,"User created")
+        const newUser = new User({ name, email, password: hashedPassword, address });
+
+        await newUser.save(); 
+
+        return createdResponse(res, "User created successfully", newUser);
     } catch (error) {
-        return errorResponse(res, "Internal Server Error")
+        console.error("Signup Error:", error);
+        return errorResponse(res, "Internal Server Error");
     }
 };
+
 
 export const login = async (req: Request, res: Response): Promise<any> => {
     try {

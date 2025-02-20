@@ -30,7 +30,7 @@ if (secret.NODE_ENV === "development") {
 }
 
 app.use(appRouter);
-app.use(errorHandler as ErrorRequestHandler);
+app.use(errorHandler);
 
 
 const port = process.env.PORT || 5000;

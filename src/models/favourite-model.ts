@@ -1,6 +1,6 @@
-import mongoose from "mongoose";
+import mongoose, { Schema, model, Document } from "mongoose";
 
-const favouriteSchema = new mongoose.Schema(
+const favouriteSchema: Schema = new Schema(
   {
     productId: {
       type: mongoose.Schema.Types.ObjectId,
@@ -16,4 +16,4 @@ const favouriteSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-export default mongoose.model("Favourite", favouriteSchema);
+export default model("Favourite", favouriteSchema);

@@ -1,42 +1,44 @@
 import { Request, Response, NextFunction } from "express";
-import jwt, { JwtPayload } from "jsonwebtoken";
 import JWTService from "../services/jwt-service";
 import response from "../utils/response-util";
 
-const authHandler = async (req: Request, res: Response, next: NextFunction) => {
+const authHandler = (req: Request, res: Response, next: NextFunction): void => {
   try {
     const authHeader = req.headers["authorization"];
 
     if (!authHeader) {
-      return res.status(401).json({ message: "Access token is missing" });
+      response(res, 401, "Access token is missing");
+      return;
     }
 
     if (!authHeader.startsWith("Bearer ")) {
-      return res.status(401).json({
-        message: "Authorization header must be in the format: Bearer <token>",
-      });
+      response(res, 401, "Authorization header must be in the format: Bearer <token>");
+      return;
     }
 
     const token = authHeader.split(" ")[1];
 
     if (!token) {
-      return res.status(401).json({ message: "Invalid token format" });
+      response(res, 401, "Invalid token format");
+      return;
     }
 
-    // Verify the token
+    // Create an instance of JWTService
     const jwtService = new JWTService();
-    const { verifyAccessToken } = jwtService;
 
-    const decode = verifyAccessToken(token);
-    if (!decode) return response(res, 401, "Invalid access token or expired");
+    // Verify the token
+    const decode = jwtService.verifyAccessToken(token);
+    if (!decode) {
+      response(res, 401, "Invalid access token or expired");
+      return;
+    }
 
     // Store the decoded JWT in req.user
-    req.user = decode; // `req.user` should now be recognized by TypeScript
+    req.user = decode;
 
     next();
   } catch (error) {
-    // console.log(error);
-    return response(res, 401, "JWT token Invalid");
+    response(res, 401, "JWT token Invalid");
   }
 };
 

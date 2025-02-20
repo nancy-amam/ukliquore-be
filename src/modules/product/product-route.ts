@@ -3,13 +3,16 @@ import {
     getAllProducts, 
     getProductById, 
     deleteProduct, 
-    updateProduct 
+    updateProduct,
+    createProduct
 } from "./product-controller";
 
 const productRoute = Router();
 
+productRoute.post("/products", createProduct);
+
 // GET /products with limit and offset for pagination
-productRoute.get("/products", getAllProducts);
+productRoute.get("/all/products", getAllProducts);
 
 // GET /product/:id to get a single product
 productRoute.get("/product/:id", getProductById);

@@ -7,10 +7,9 @@ import { favouriteValidation } from "./favourite-validation";
 export const handleFavourite = async (req: Request, res: Response): Promise<any> => {
   try {
     const { type, productId } = req.params;
-    console.log("User Object:", req.user);
     
     // Ensure we correctly extract the user ID
-    const userId = req.user?.uid; // Change from req.user?.id to req.user?.uid
+    const userId = req.user?.uid; 
 
     console.log(userId);
 

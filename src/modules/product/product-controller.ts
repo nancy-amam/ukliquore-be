@@ -11,37 +11,38 @@ import response, {
 
 
 // ✅ POST /products - Create a new product
+
 export const createProduct = async (req: Request, res: Response): Promise<any> => {
-    try {
-        // Validate input data
-        const { error } = productValidation.validate(req.body);
-        if (error) return badReqResponse(res, error.message);
+  try {
+    const { name, description, price, quantity, category, alcoholPercentage } = req.body;
 
-        // Destructure required fields from the request body
-        const { name, quantity, price, category, alcoholPercentage } = req.body;
+    console.log("Raw Request Body:", req.body);
 
-        // Check if a product with the same attributes already exists
-        const existingProduct = await Product.findOne({
-            name,
-            quantity,
-            price,
-            category,
-            alcoholPercentage,
-        });
+    // Ensure image is uploaded
+    if (!req.file) return badReqResponse(res, "Product image is required");
 
-        if (existingProduct) {
-            return badReqResponse(res, "Product already exists");
-        }
+    // Convert numeric fields
+    const validatedData = {
+      name,
+      price: Number(price),
+      quantity: Number(quantity),
+      category,
+      alcoholPercentage: Number(alcoholPercentage),
+      imageUrl: (req.file as any).path, // Cloudinary image URL
+    };
 
-        // Create and save the new product
-        const product = new Product(req.body);
-        await product.save();
+    // Validate Request Data
+    const { error } = productValidation.validate(validatedData);
+    if (error) return badReqResponse(res, error.details[0].message);
 
-        return devResponse(res, { message: "Product created successfully", product });
-    } catch (error) {
-        console.error("Error creating product:", error);
-        return errorResponse(res);
-    }
+    // Create new product
+    const product = await Product.create(validatedData);
+
+    return createdResponse(res, "Product created successfully", product);
+  } catch (error) {
+    console.error("Error creating product:", error);
+    return errorResponse(res);
+  }
 };
 
 

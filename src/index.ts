@@ -32,16 +32,13 @@ if (secret.NODE_ENV === "development") {
 app.use(appRouter);
 app.use(errorHandler);
 
-
 const port = process.env.PORT || 5000;
 
 const start = async () => {
   console.log("Connecting to database...");
   app.listen(port, () => {
     const appMessage =
-      secret.NODE_ENV === "development"
-        ? `Ellz drink Server is running on http://127.0.0.1:${port}`
-        : "App is live!";
+      secret.NODE_ENV === "development" ? `Ellz drink Server is running on http://127.0.0.1:${port}` : "App is live!";
 
     console.log(appMessage);
   });

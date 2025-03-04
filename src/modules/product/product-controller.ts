@@ -13,38 +13,44 @@ import response, {
 // ✅ POST /products - Create a new product
 
 export const createProduct = async (req: Request, res: Response): Promise<any> => {
-  try {
-    const { name, description, price, quantity, category, alcoholPercentage } = req.body;
-
-    console.log("Raw Request Body:", req.body);
-
-    // Ensure image is uploaded
-    if (!req.file) return badReqResponse(res, "Product image is required");
-
-    // Convert numeric fields
-    const validatedData = {
-      name,
-      price: Number(price),
-      quantity: Number(quantity),
-      category,
-      alcoholPercentage: Number(alcoholPercentage),
-      imageUrl: (req.file as any).path, // Cloudinary image URL
-    };
-
-    // Validate Request Data
-    const { error } = productValidation.validate(validatedData);
-    if (error) return badReqResponse(res, error.details[0].message);
-
-    // Create new product
-    const product = await Product.create(validatedData);
-
-    return createdResponse(res, "Product created successfully", product);
-  } catch (error) {
-    console.error("Error creating product:", error);
-    return errorResponse(res);
-  }
-};
-
+    try {
+      const { name, price, quantity, category, alcoholPercentage } = req.body;
+  
+      console.log("Raw Request Body:", req.body);
+  
+      // Ensure image is uploaded
+      if (!req.file) return badReqResponse(res, "Product image is required");
+  
+      // Check if product already exists (by name)
+      const existingProduct = await Product.findOne({ name });
+      if (existingProduct) {
+        return badReqResponse(res, "Product with this name already exists");
+      }
+  
+      // Convert numeric fields
+      const validatedData = {
+        name,
+        price: Number(price),
+        quantity: Number(quantity),
+        category,
+        alcoholPercentage: Number(alcoholPercentage),
+        imageUrl: (req.file as any).path, // Cloudinary image URL
+      };
+  
+      // Validate Request Data
+      const { error } = productValidation.validate(validatedData);
+      if (error) return badReqResponse(res, error.details[0].message);
+  
+      // Create new product
+      const product = await Product.create(validatedData);
+  
+      return createdResponse(res, "Product created successfully", product);
+    } catch (error) {
+      console.error("Error creating product:", error);
+      return errorResponse(res);
+    }
+  };
+  
 
 
 

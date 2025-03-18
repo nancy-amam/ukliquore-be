@@ -9,7 +9,7 @@ import response, {
   notFoundResponse,
   devResponse,
 } from "../../utils/response-util";
-import Paystack from "../../services/Paystack-service";
+import Paystack from "../../services/paystack-service";
 import OrderModel from "../../models/order-model";
 
 // Create an Order

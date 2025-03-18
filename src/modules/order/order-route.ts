@@ -1,25 +1,13 @@
 import { Router } from "express";
-import {
-  createOrder,
-  getOrders,
-  getOrderById,
-  updateOrder,
-  deleteOrder,
-} from "./order-controller";
+import { createOrder, getOrders, getOrderById, paystackCallback } from "./order-controller";
 
 const orderRoute = Router();
 
 orderRoute.post("/order", createOrder);
-
 orderRoute.get("/orders", getOrders);
-
-
 orderRoute.get("/order/:id", getOrderById);
-
-
-orderRoute.put("/order/:id", updateOrder);
-
-
-orderRoute.delete("/order/:id", deleteOrder);
+orderRoute.get("/order/paystack/:reference", paystackCallback);
+// orderRoute.put("/order/:id", updateOrder);
+// orderRoute.delete("/order/:id", deleteOrder);
 
 export default orderRoute;

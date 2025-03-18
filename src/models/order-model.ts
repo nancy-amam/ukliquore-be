@@ -1,43 +1,43 @@
-import mongoose, { Schema, Document, model} from "mongoose";
+import mongoose, { Schema, Document, model } from "mongoose";
 
-// Define the Order interface that extends Document
-interface IOrder extends Document {
-  productId: mongoose.Types.ObjectId; 
-  quantity: number; 
-  delivered: boolean; 
-  paid: boolean; 
-  createdAt?: Date; 
-  updatedAt?: Date; 
+interface CartItem {
+  id: string;
+  description: string;
+  price: number;
+  quantity: number;
+  image?: string;
 }
 
-// Create the Order schema
+export interface IOrder extends Document {
+  quantity: number;
+  delivered: boolean;
+  paid: boolean;
+  amount: number;
+  cartItems: CartItem[];
+  reference: string;
+  createdAt?: Date;
+  updatedAt?: Date;
+}
+
+const CartItemSchema = new Schema<CartItem>({
+  id: { type: String, required: true },
+  description: { type: String, required: true },
+  price: { type: Number, required: true },
+  quantity: { type: Number, required: true },
+  image: { type: String },
+});
+
 const OrderSchema: Schema = new Schema(
   {
-    productId: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: "Product", // Assuming you have a Product model, adjust accordingly
-      required: true, // The product must exist for the order
-    },
-    quantity: {
-      type: Number,
-      required: true,
-      min: 1, // Ensures that at least 1 product is ordered
-    },
-    delivered: {
-      type: Boolean,
-      required: true,
-      default: false, // By default, orders are not delivered
-    },
-    paid: {
-      type: Boolean,
-      required: true,
-      default: false, // By default, orders are not paid
-    },
+    quantity: { type: Number, required: true, min: 1 },
+    reference: { type: String, required: true },
+    delivered: { type: Boolean, default: false },
+    paid: { type: Boolean, default: false },
+    amount: { type: Number, required: true },
+    cartItems: { type: [CartItemSchema], required: true, default: [] },
   },
-  {
-    timestamps: true, // This will automatically add createdAt and updatedAt fields
-  }
+  { timestamps: true }
 );
 
-
-export default model<IOrder>("Order", OrderSchema);
+const OrderModel = model<IOrder>("Order", OrderSchema);
+export default OrderModel;

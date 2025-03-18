@@ -12,5 +12,5 @@ export const productValidation = Joi.object({
   alcoholPercentage: Joi.number().min(0).max(100).required().messages({
     "number.base": `"alcoholPercentage" must be a number`,
   }),
-  imageUrl: Joi.string().uri().required(), 
+  imageUrl: Joi.string().uri().required(),
 }).options({ convert: true }); // This allows Joi to convert strings to numbers automatically

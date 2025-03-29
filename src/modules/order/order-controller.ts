@@ -55,7 +55,7 @@ export const getOrders = async (req: Request, res: Response): Promise<any> => {
 
   try {
     const totalOrders = await Order.countDocuments(); // Get total number of orders
-    const orders = await Order.find().populate("productId").skip(skip).limit(limit);
+    const orders = await Order.find().skip(skip).limit(limit);
 
     return devResponse(res, {
       orders,
@@ -74,7 +74,7 @@ export const getOrderById = async (req: Request, res: Response): Promise<any> =>
   const { id } = req.params;
 
   try {
-    const order = await Order.findById(id).populate("productId");
+    const order = await Order.findById(id).lean();
     if (!order) return notFoundResponse(res, "Order not found");
 
     return devResponse(res, order);
@@ -99,56 +99,33 @@ export const paystackCallback = async (req: Request, res: Response): Promise<any
 };
 
 // Update an Order
-// export const updateOrder = async (req: Request, res: Response): Promise<any> => {
-//   const { id } = req.params;
-//   const { error } = UpdateOrderValidation.validate(req.body);
-//   if (error) return badReqResponse(res, error.details[0].message);
+// Controller to mark an order as delivered
+export const markOrderAsDelivered = async (req: Request, res: Response): Promise<any> => {
+  const { id } = req.params;
+  try {
+    const order = await Order.findById(id);
+    if (!order) return notFoundResponse(res, "Order not found");
 
-//   try {
-//     const order = await Order.findById(id).populate("productId");
-//     if (!order) return notFoundResponse(res, "Order not found");
+    order.delivered = true; // Mark the order as delivered
+    await order.save();
 
-//     const { quantity, delivered, paid } = req.body;
+    return response(res, 200, { message: "Order marked as delivered", order });
+  } catch (error) {
+    console.error("Error updating order:", error);
+    return errorResponse(res);
+  }
+};
 
-//     if (quantity !== undefined) {
-//       const product = await Product.findById(order.productId);
-//       if (product) {
-//         const stockDifference = quantity - order.quantity;
-//         product.quantity -= stockDifference;
-//         await product.save();
-//       }
-//       order.quantity = quantity;
-//     }
+// Controller to delete an order
+export const deleteOrder = async (req: Request, res: Response): Promise<any> => {
+  const { id } = req.params;
+  try {
+    const order = await Order.findByIdAndDelete(id);
+    if (!order) return notFoundResponse(res, "Order not found");
 
-//     if (delivered !== undefined) order.delivered = delivered;
-//     if (paid !== undefined) order.paid = paid;
-
-//     await order.save();
-//     return devResponse(res, { message: "Order updated", order });
-//   } catch (error) {
-//     console.error(error);
-//     return errorResponse(res);
-//   }
-// };
-
-// Delete an Order
-// export const deleteOrder = async (req: Request, res: Response): Promise<any> => {
-//   const { id } = req.params;
-
-//   try {
-//     const order = await Order.findById(id).populate("productId");
-//     if (!order) return notFoundResponse(res, "Order not found");
-
-//     const product = await Product.findById(order.productId);
-//     if (product) {
-//       product.quantity += order.quantity;
-//       await product.save();
-//     }
-
-//     await Order.findByIdAndDelete(id);
-//     return devResponse(res, { message: "Order deleted" });
-//   } catch (error) {
-//     console.error(error);
-//     return errorResponse(res);
-//   }
-// };
+    return devResponse(res, { message: "Order deleted successfully" });
+  } catch (error) {
+    console.error("Error deleting order:", error);
+    return errorResponse(res);
+  }
+};

@@ -7,7 +7,7 @@ export default class Paystack {
     const response = await axios.post(
       "https://api.paystack.co/transaction/initialize",
       {
-        amount: amount * 100 * 1700, // kobo & rate
+        amount: amount * 100, // kobo
         currency: "NGN",
         email,
         callback_url:

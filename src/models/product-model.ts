@@ -8,6 +8,9 @@ interface IProduct extends Document {
   price: number;
   category: string;
   alcoholPercentage: number;
+  deal: true;
+  dealName: string;
+  discount: number;
   createdAt?: Date;
   updatedAt?: Date;
 }
@@ -22,6 +25,18 @@ const ProductSchema: Schema = new Schema(
     quantity: {
       type: Number,
       required: true,
+      default: 0,
+    },
+    deal: {
+      type: Boolean,
+      default: false,
+    },
+    dealName: {
+      type: String,
+      default: "",
+    },
+    discount: {
+      type: Number,
       default: 0,
     },
     imageUrl: {
@@ -47,9 +62,8 @@ const ProductSchema: Schema = new Schema(
     },
   },
   {
-    timestamps: true, 
-}
-)
+    timestamps: true,
+  }
+);
 
 export default model<IProduct>("Product", ProductSchema);
-

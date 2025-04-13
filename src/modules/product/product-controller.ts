@@ -118,10 +118,10 @@ export const updateProduct = async (req: Request, res: Response): Promise<any> =
     const { id } = req.params;
 
     // Validate input data
-    const { error } = productValidation.validate(req.body, { allowUnknown: true });
-    if (error) {
-      return badReqResponse(res, error.message);
-    }
+    // const { error } = productValidation.validate(req.body, { allowUnknown: true });
+    // if (error) {
+    //   return badReqResponse(res, error.message);
+    // }
 
     const updatedProduct = await Product.findByIdAndUpdate(id, req.body, { new: true });
 
@@ -132,6 +132,53 @@ export const updateProduct = async (req: Request, res: Response): Promise<any> =
     return devResponse(res, { message: "Product updated successfully", updatedProduct });
   } catch (error) {
     console.error("Error updating product:", error);
+    return errorResponse(res);
+  }
+};
+
+export const getAllDealProducts = async (req: Request, res: Response): Promise<any> => {
+  try {
+    const page = parseInt(req.query.page as string) || 1; // Default to page 1
+    const limit = parseInt(req.query.limit as string) || 10; // Default limit of 10
+    const skip = (page - 1) * limit;
+
+    // Fetch products with pagination
+    const products = await Product.find({ deal: true }).skip(skip).sort({ createdAt: -1 });
+
+    // Count total products
+    const totalProducts = await Product.countDocuments();
+
+    return devResponse(res, {
+      message: "Products retrieved",
+      products,
+      pagination: {
+        total: totalProducts,
+        page,
+        limit,
+        totalPages: Math.ceil(totalProducts / limit),
+      },
+    });
+  } catch (error) {
+    console.error("Error fetching deals products:", error);
+    return errorResponse(res);
+  }
+};
+
+export const updateDeal = async (req: Request, res: Response): Promise<any> => {
+  try {
+    const { productId } = req.params;
+    const { name, discount } = req.body;
+    console.log(req.body);
+    const { active } = req.query;
+
+    const p = await Product.findByIdAndUpdate(
+      productId,
+      { dealName: name, discount, deal: active ?? false },
+      { new: true }
+    );
+    return response(res, 200, p);
+  } catch (error) {
+    console.error("Error making product deal:", error);
     return errorResponse(res);
   }
 };

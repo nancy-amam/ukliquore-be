@@ -1,6 +1,14 @@
 import { Router } from "express";
 import upload from "../../config/multer-config";
-import { getAllProducts, getProductById, deleteProduct, updateProduct, createProduct } from "./product-controller";
+import {
+  getAllProducts,
+  getProductById,
+  deleteProduct,
+  updateProduct,
+  createProduct,
+  updateDeal,
+  getAllDealProducts,
+} from "./product-controller";
 
 const productRoute = Router();
 
@@ -17,5 +25,7 @@ productRoute.delete("/product/:id", deleteProduct);
 
 // PUT /product/:id to update a product
 productRoute.put("/product/:id", updateProduct);
+productRoute.get("/product/deals/all", getAllDealProducts);
+productRoute.put("/product/deals/:productId", updateDeal);
 
 export default productRoute;

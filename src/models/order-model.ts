@@ -15,6 +15,11 @@ export interface IOrder extends Document {
   amount: number;
   cartItems: CartItem[];
   reference: string;
+  email: string;
+  firstName: string;
+  lastName: string;
+  address: string;
+  phone: string;
   createdAt?: Date;
   updatedAt?: Date;
 }
@@ -34,6 +39,11 @@ const OrderSchema: Schema = new Schema(
     delivered: { type: Boolean, default: false },
     paid: { type: Boolean, default: false },
     amount: { type: Number, required: true },
+    email: { type: String, required: true },
+    firstName: { type: String, required: true },
+    lastName: { type: String, required: true },
+    address: { type: String, required: true },
+    phone: { type: String, required: true },
     cartItems: { type: [CartItemSchema], required: true, default: [] },
   },
   { timestamps: true }

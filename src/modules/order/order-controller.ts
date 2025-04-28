@@ -17,7 +17,7 @@ export const createOrder = async (req: Request, res: Response): Promise<any> => 
   // const { error } = OrderValidation.validate(req.body);
   // if (error) return badReqResponse(res, error.details[0].message);
 
-  const { cartItems, amount, email } = req.body;
+  const { cartItems, amount, email, firstName, lastName, address, phone } = req.body;
 
   try {
     for (const item of cartItems) {
@@ -29,7 +29,17 @@ export const createOrder = async (req: Request, res: Response): Promise<any> => 
     const paystackService = new Paystack();
     const { payment_link, reference } = await paystackService.initiateTransaction(email, amount);
 
-    const order = new OrderModel({ amount, reference, cartItems, quantity: cartItems.length });
+    const order = new OrderModel({
+      amount,
+      reference,
+      cartItems,
+      quantity: cartItems.length,
+      email,
+      firstName,
+      lastName,
+      address,
+      phone,
+    });
     await order.save();
 
     for (const item of cartItems) {
